@@ -192,3 +192,34 @@ numeric_modes = ["q15"]
 warmup_iters = 1
 timed_iters = 3
 result_timeout_s = 300.0
+
+[hw_test.boards.esp32c3]
+# ESP32-C3 SuperMini (32-bit RISC-V single-core 160 MHz, 400 KiB internal SRAM, 0 B PSRAM, 4 MiB Flash).
+# Uses native USB-CDC on COM port (CDCOnBoot=cdc); keep serial_reset_on_open=false.
+fqbn = "esp32:esp32:esp32c3:CDCOnBoot=cdc,PartitionScheme=huge_app"
+firmware = "hw_esp32"
+family = "esp32"
+transports = ["uart", "wifi"]
+uart_baud = 460800
+upload_baud = 460800
+serial_reset_on_open = false
+boot_wait_s = 2.0
+tcp_port = 5000
+physical_sram_bytes = 327680
+usable_sram_budget_bytes = 200000
+flash_app_bytes = 3145728
+psram_bytes = 0
+cpu_hz = 160000000
+streaming = false
+band_rows = 8
+max_payload_bytes = 1028
+warmup_iters = 3
+timed_iters = 10
+result_timeout_s = 30.0
+numeric_modes = ["q15", "f32"]
+models = [
+    "lr_dot",
+    "mlp_16_dot",
+    "ultra_tiny",
+]
+arena_location = "sram"

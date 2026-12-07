@@ -45,7 +45,7 @@ class TestHwConfig(unittest.TestCase):
         self.assertEqual(cfg.images.width, 128)
         self.assertEqual(cfg.images.height, 128)
         self.assertEqual(cfg.images.mode, "L")
-        self.assertEqual(set(cfg.boards.keys()), {"nano", "uno", "nodemcu", "esp32cam"})
+        self.assertEqual(set(cfg.boards.keys()), {"nano", "uno", "nodemcu", "esp32cam", "esp32c3"})
 
         nano = cfg.get_board("nano")
         self.assertEqual(nano.fqbn, "arduino:avr:nano:cpu=atmega328")
@@ -78,6 +78,12 @@ class TestHwConfig(unittest.TestCase):
         self.assertEqual(esp32.psram_bytes, 4194304)
         self.assertEqual(esp32.arena_location, "auto")
         self.assertEqual(len(esp32.models), 9)
+
+        esp32c3 = cfg.get_board("esp32c3")
+        self.assertEqual(esp32c3.fqbn, "esp32:esp32:esp32c3:CDCOnBoot=cdc,PartitionScheme=huge_app")
+        self.assertEqual(esp32c3.psram_bytes, 0)
+        self.assertEqual(esp32c3.arena_location, "sram")
+        self.assertEqual(esp32c3.models, ("lr_dot", "mlp_16_dot", "ultra_tiny"))
 
         # Effective settings resolution with and without model overrides
         eff_nano = cfg.effective_settings("nano", "lr_dot")
