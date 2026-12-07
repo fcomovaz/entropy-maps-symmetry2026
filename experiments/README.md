@@ -19,6 +19,12 @@ Registro y puntos de entrada CLI para los experimentos reproducibles del proyect
 | **11.** Banco de pruebas en microcontrolador (**PC → MCU → PC**) | `hw_test`, `visualize_hw_test` | `configs/hw_test/boards.toml`, `configs/visualization/hw_test.toml` | `hw_test/img2send/`, `hw_test/build/`, `results/hw_test/{fit_report.*,figures/}` |
 | **12.** Figuras metodológicas MDPI 300 DPI ($\mathbf{x}_{94}$ e invarianza) | `visualize_methodology` | `configs/visualization/methodology.toml` | `results/methodology/*.png` |
 | **13.** Reporte consolidado listo para manuscripto | `generate_paper_report` | `configs/reporting/paper_report.toml` | `results/FINAL_PAPER_REPORT.md` |
+| **14.** Controles de rigor tabular (split 85/15, 3 semillas, MVTec one-class) | `evaluate_tabular_controls` | `configs/rigor/tabular_controls.toml` | `results/rigor/tabular/` |
+| **15.** Controles de rigor CNN (`val_f1_guarded`, multi-seed, MobileNetV3, `pol_aug`) | `evaluate_cnn_controls` | `configs/rigor/cnn_controls.toml` | `results/rigor/cnn/` |
+| **16.** Suplementos de rigor (Prop. 1 $D_2/C_4/\mathbb{Z}_2$ y grilla $16\times 16$ `x353`) | `evaluate_rigor_supplements` | `configs/rigor/supplements.toml` | `results/rigor/supplements/` |
+| **17.** Pares *handcrafted* (`Var94`, `Std94`, `Sobel94`, `SobelL2_94`) + C99/MCU | `evaluate_handcrafted_peers`, `verify_peer_c99`, `bench_peers_hw` | `configs/rigor/handcrafted_peers.toml`, `configs/hw_test/boards.toml` | `results/rigor/peers/` |
+| **18.** Controles Q2 / Phase 1a (PTQ INT8, canonicalización, padding/ganancia, `64×64`) | `eval_p1a_pareto_sweep`, `eval_q2_*`, `eval_kolektor_padding_control`, `run_ultratiny64_live_esp32` | `configs/rigor/*.toml`, `configs/hw_test/boards.toml` | `results/rigor/q2_controls/` |
+| **19.** Figuras editoriales actualizadas (`paper-v2`) | `generate_paper_v2_figures` | Lee `results/rigor/`, `results/classification/`, `results/c_imp/`, `results/profiling/` | `../paper-v2/figures/*.png` |
 
 ---
 
@@ -656,6 +662,45 @@ Ver documentación completa en inglés de subcomandos, protocolo binario y limpi
 .\.venv\Scripts\python.exe -m experiments.generate_paper_report --config configs/reporting/paper_report.toml --dry-run
 .\.venv\Scripts\python.exe -m experiments.generate_paper_report --config configs/reporting/paper_report.toml --overwrite
 ```
+
+---
+
+## Experimento 14–19: Controles de rigor post-revisión, pares *handcrafted* y `ESP32-C3` (`configs/rigor/`, `results/rigor/`)
+
+Suite añadida entre `2026-11-26` y `2026-12-07` para auditoría estadística multi-semilla (`42..44`), comparación frente a operadores clásicos en grilla idéntica (`Var94`, `Std94`, `Sobel94`, `SobelL2_94`), cuantización PTQ INT8, canonicalización de polaridad, ablaciones $D_2$ vs aleatorio / `Mean85` / padding / ganancia, ejecución en vivo en `ESP32-C3` (`COM8`) + `UltraTiny-CNN 64×64`, y regeneración de figuras para `paper-v2`:
+
+```powershell
+# 14. Rigor tabular CPU (split 85/15 emparejado con CNN + referencia oficial MVTec one-class)
+.\.venv\Scripts\python.exe -m experiments.evaluate_tabular_controls --config configs/rigor/tabular_controls.toml --dry-run
+.\.venv\Scripts\python.exe -m experiments.evaluate_tabular_controls --config configs/rigor/tabular_controls.toml --overwrite
+
+# 15. Rigor CNN GPU (auditoría de 336 corridas seed-42, val_f1_guarded, seeds 43-44, MobileNetV3 ImageNet, pol_aug)
+.\.venv\Scripts\python.exe -m experiments.evaluate_cnn_controls --config configs/rigor/cnn_controls.toml --dry-run
+.\.venv\Scripts\python.exe -m experiments.evaluate_cnn_controls --config configs/rigor/cnn_controls.toml --task all
+
+# 16. Suplementos: verificación empírica de Proposición 1 (D2/C4/Z2) y grilla 16x16 (x353 vs x94)
+.\.venv\Scripts\python.exe -m experiments.evaluate_rigor_supplements --config configs/rigor/supplements.toml
+
+# 17. Pares handcrafted (Var94, Std94, Sobel94, SobelL2_94): evaluación, paridad C99 Q15 y live MCU
+.\.venv\Scripts\python.exe -m experiments.evaluate_handcrafted_peers --dry-run
+.\.venv\Scripts\python.exe -m experiments.evaluate_handcrafted_peers --overwrite
+.\.venv\Scripts\python.exe -m experiments.verify_peer_c99 --config configs/rigor/handcrafted_peers.toml
+.\.venv\Scripts\python.exe -m experiments.bench_peers_hw --board esp32c3 --port COM8
+
+# 18. Controles Q2 / Phase 1a y UltraTiny-CNN 64x64 en vivo
+.\.venv\Scripts\python.exe -m experiments.eval_p1a_pareto_sweep
+.\.venv\Scripts\python.exe -m experiments.eval_q2_cpu_controls
+.\.venv\Scripts\python.exe -m experiments.eval_q2_cnn_tuned
+.\.venv\Scripts\python.exe -m experiments.eval_q2_round2_cpu
+.\.venv\Scripts\python.exe -m experiments.eval_q2_round2_gpu
+.\.venv\Scripts\python.exe -m experiments.eval_q2_round3_cpu
+.\.venv\Scripts\python.exe -m experiments.eval_kolektor_padding_control
+.\.venv\Scripts\python.exe -m experiments.run_ultratiny64_live_esp32
+
+# 19. Figuras paper-v2 (4 PNGs en ../paper-v2/figures/ o ruta indicada con --out-dir)
+.\.venv\Scripts\python.exe -m experiments.generate_paper_v2_figures
+```
+
 
 
 

@@ -1,6 +1,6 @@
 # Pruebas del proyecto (`tests/`)
 
-Suites de pruebas automáticas, unitarias y de integración del proyecto: **`test_environment.py`** (CUDA real) + **38 módulos `unittest`** (`256` casos formales) en `tests/`, junto con **8 suites pedagógicas** (`96` casos) en `understanding/` y los tests C99 standalone en [`c_imp/tests/test_runtime.c`](../c_imp/tests/test_runtime.c) y [`c_imp/tests/test_streaming.c`](../c_imp/tests/test_streaming.c).
+Suites de pruebas automáticas, unitarias y de integración del proyecto: **`test_environment.py`** (CUDA real) + **41 módulos `unittest`** (`271` casos formales) en `tests/`, junto con **8 suites pedagógicas** (`96` casos) en `understanding/` y los tests C99 standalone en [`c_imp/tests/test_runtime.c`](../c_imp/tests/test_runtime.c) y [`c_imp/tests/test_streaming.c`](../c_imp/tests/test_streaming.c).
 
 ---
 
@@ -62,6 +62,9 @@ $env:PYTHONPATH = (Get-Location).Path; .\.venv\Scripts\python.exe understanding/
 
 # 11. Pruebas del banco de pruebas en microcontrolador (task_12: protocolo, sesión mock, cabida, CLI y clean)
 .\.venv\Scripts\python.exe -m unittest discover -s tests -p "test_hw_*.py" -v
+
+# 12. Pruebas de controles de rigor científico y pares handcrafted (Var94/Std94/Sobel94)
+.\.venv\Scripts\python.exe -m unittest tests/test_handcrafted_peers.py tests/test_rigor_tabular.py tests/test_rigor_cnn.py -v
 ```
 
 ---
@@ -94,7 +97,8 @@ $env:PYTHONPATH = (Get-Location).Path; .\.venv\Scripts\python.exe understanding/
 | `test_profiling_cnn_layers.py` | Reporte completo de módulos hoja en CNN sintética en CPU sin CUDA, overhead de *hooks* acotado, `torch.profiler` ATen y *cold start* | Cobertura de `src/profiling/cnn_layers.py` |
 | `test_benchmark_cpu_fair_cli.py` | Ejecución `--dry-run` de Fase A/B (código `0`), imposición estricta de `device=cpu`, rechazo fail-fast de `--device cuda` y errores por checkpoints faltantes | Cobertura CLI de `benchmark_cpu_fair.py` y `profile_pipelines.py` |
 | `test_c_export_*.py` (`config`, `fixed_point`, `luts`, `linear`, `cnn_graph`, `visualize`) y `test_c_pipeline_parity.py` | Carga TOML C99 + `[c_imp.visualization]`, redondeo Q15, LUTs Shannon, clasificadores plegados (`lr_dot`, `mlp_16_dot`), grafo/cuantización CNN, paridad E2E MSVC C99-vs-Python y renderizado de figuras/tablas resumen | Cobertura formal de `src/c_export/`, `src/models/mlp_dot.py` y `experiments/*_c_pipeline.py` en `TemporaryDirectory` |
-| `test_hw_*.py` (`config`, `protocol`, `session`, `cli`, `fit`, `visualize`) y `c_imp/tests/test_streaming.c` | Carga `boards.toml`/`secrets.toml`/`hw_test.toml`, CRC-16/CCITT-FALSE (`"123456789" -> 0x29B1`), framing binario con ruido/fragmentación, `MockMcuTransport` E2E (`HELLO -> CHUNK_DATA -> RESULT_VECT`), paridad exacta entre `cimp_extract_x94_q15` y `CIMP_DescStream` por strips (`1, 2, 4, 8, 16` filas, `sizeof <= 1200 B`), matriz de cabida, renderizado MDPI de las 5 figuras MCU y CLI (`boards`, `images`, `build --dry-run`, `send --dry-run`, `report`, `clean`) | Cobertura formal de `src/hw_test/`, `experiments/hw_test.py`, `experiments/visualize_hw_test.py` y streaming C99 sin requerir MCU físico conectado |
+| `test_hw_*.py` (`config`, `protocol`, `session`, `cli`, `fit`, `visualize`) y `c_imp/tests/test_streaming.c` | Carga `boards.toml` (incl. `esp32c3`) / `secrets.toml` / `hw_test.toml`, CRC-16/CCITT-FALSE (`"123456789" -> 0x29B1`), framing binario con ruido/fragmentación, `MockMcuTransport` E2E (`HELLO -> CHUNK_DATA -> RESULT_VECT`), paridad exacta entre `cimp_extract_x94_q15` y `CIMP_DescStream` por strips (`1, 2, 4, 8, 16` filas, `sizeof <= 1200 B`), matriz de cabida, renderizado MDPI de las 5 figuras MCU y CLI (`boards`, `images`, `build --dry-run`, `send --dry-run`, `report`, `clean`) | Cobertura formal de `src/hw_test/`, `experiments/hw_test.py`, `experiments/visualize_hw_test.py` y streaming C99 sin requerir MCU físico conectado |
+| `test_handcrafted_peers.py`, `test_rigor_tabular.py`, `test_rigor_cnn.py` | Validación exacta $D_2 / C_4 / Z_2$ y paridad `Q15` de `var94`/`std94`/`sobel94`/`sobel_l2_94`, paridad de splits `85/15` con `load_cnn_partition`, referencia one-class MVTec, guarda `val_f1_guarded`, normalización ImageNet de `PretrainedMobileNetV3` y `PolarityAugmentedDataset` (`I -> -I`) | Cobertura formal de `src/features/handcrafted_peers.py`, `src/models/{handcrafted_peers_eval,rigor_tabular,rigor_cnn}.py` y CLIs `experiments/evaluate_{handcrafted_peers,tabular_controls,cnn_controls}.py` |
 | `test_sci_plots.py`, `test_visualize_methodology.py`, `test_generate_paper_report.py` | Estilo MDPI (`Agg`/Type-42/repulsión de etiquetas Pareto), generación CLI `visualize_methodology` y ensamblado TOML/dry-run/overwrite de `results/FINAL_PAPER_REPORT.md` | Cobertura formal de `src/visualization/sci_plots.py`, `experiments/visualize_methodology.py` y `experiments/generate_paper_report.py` |
 | `03/test_entropy.py` | 5 tests: formulaciones Shannon E1–E5, cotas, LUTs y rankings | Utiliza artefactos cacheados de 01 |
 | `04/tests/test_models.py` | 8 tests: shapes, backward/Adam, parámetros y capas depthwise en 7 CNNs | CPU obligatorio, CUDA probado en hardware compatible |

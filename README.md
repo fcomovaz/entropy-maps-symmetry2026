@@ -1,6 +1,6 @@
 # Entorno, guía de reproducción y ejecución
 
-La síntesis científica vigente (veredictos de hipótesis $H_{\text{sym}}, H_{\text{inv}}, H_{\text{pareto}}, H_{\text{univ}}, H_{\text{opt-1}}, H_{\text{opt-2}}$, tablas 100 % CPU y análisis pre-MCU Python vs. C99 vs. CNNs) vive en [HYPOTHESIS.md](HYPOTHESIS.md), y el **reporte maestro consolidado de la corrida final (`2026-11-26`, `seed = 42`, KolektorSDD2 + las 15 categorías MVTec-AD + ESP32-CAM live en `COM5`)** en [results/FINAL_PAPER_REPORT.md](results/FINAL_PAPER_REPORT.md) (reproducible de punta a punta mediante [reproduce_paper_pipeline.ps1](reproduce_paper_pipeline.ps1)). El mapa técnico del código, grafo de dependencias y resumen de laboratorios vive en [RESUME.md](RESUME.md), y las reglas de trabajo en [AGENTS.md](AGENTS.md).
+La síntesis científica vigente de la línea base (`486c111`, veredictos de hipótesis $H_{\text{sym}}, H_{\text{inv}}, H_{\text{pareto}}, H_{\text{univ}}, H_{\text{opt-1}}, H_{\text{opt-2}}$) vive en [HYPOTHESIS.md](HYPOTHESIS.md), el **reporte maestro consolidado de la corrida canónica (`2026-11-26`, `seed = 42`, KolektorSDD2 + las 15 categorías MVTec-AD + C99 `16/16` + MCU live)** en [results/FINAL_PAPER_REPORT.md](results/FINAL_PAPER_REPORT.md) (reproducible mediante [reproduce_paper_pipeline.ps1](reproduce_paper_pipeline.ps1)), y los **controles de rigor posteriores (`2026-11-26` a `2026-12-07`: multi-semilla `42..44`, guarda `val_f1_guarded`, pares *handcrafted* `Var94/Std94/Sobel94`, MobileNetV3 preentrenado, sweeps PTQ INT8, `ESP32-C3` RISC-V y `UltraTiny-CNN 64×64` en vivo)** en [configs/rigor/](configs/README.md) y [results/rigor/](results/README.md). El mapa técnico del código, grafo de dependencias y resumen de laboratorios vive en [RESUME.md](RESUME.md), y las reglas de trabajo en [AGENTS.md](AGENTS.md).
 
 > [!IMPORTANT]
 > - Todos los comandos formales y tests (`-m src.*`, `-m experiments.*`, `-m unittest`) se ejecutan en PowerShell desde la raíz del repositorio (`code/`, localmente `D:\Publications\2026-10-Symmetry-Entropy\code`) usando `.\.venv\Scripts\python.exe`. Si el entorno ya existe y pasa las pruebas, no reinstalarlo.
@@ -26,7 +26,7 @@ $env:PYTHONPATH = (Get-Location).Path; .\.venv\Scripts\python.exe understanding/
 .\.venv\Scripts\python.exe -m unittest understanding/15_c_migration_fixed_point/tests/test_c_migration_fixed_point.py -v
 ```
 
-Resultado esperado: `Environment verification: PASS`, `No broken requirements found.`, **256 tests formales** en **38** módulos `unittest` de `tests/` ([tests/README.md](tests/README.md), incluidos `test_sci_plots.py`, `test_visualize_methodology.py`, `test_generate_paper_report.py` y los 21 casos del banco MCU `tests/test_hw_*.py` ejecutables también con `pytest`), **96 tests de laboratorio** (`03`: 5, `04`: 8, `05`: 20, `06`: 25, `07`: 15, `13`: 13, `14`: 6, `15`: 4) y las comprobaciones C99 en `c_imp/tests/test_runtime.c` y `c_imp/tests/test_streaming.c`. En este equipo los tests CUDA deben ejecutarse, no omitirse; `test_environment.py` exige CUDA real.
+Resultado esperado: `Environment verification: PASS`, `No broken requirements found.`, **271 tests formales** en **41** módulos `unittest` de `tests/` ([tests/README.md](tests/README.md), incluidos `test_handcrafted_peers.py`, `test_rigor_tabular.py`, `test_rigor_cnn.py`, `test_sci_plots.py`, `test_visualize_methodology.py`, `test_generate_paper_report.py` y los 21 casos del banco MCU `tests/test_hw_*.py` ejecutables también con `pytest`), **96 tests de laboratorio** (`03`: 5, `04`: 8, `05`: 20, `06`: 25, `07`: 15, `13`: 13, `14`: 6, `15`: 4) y las comprobaciones C99 en `c_imp/tests/test_runtime.c` y `c_imp/tests/test_streaming.c`. En este equipo los tests CUDA deben ejecutarse, no omitirse; `test_environment.py` exige CUDA real.
 
 Los tests de entropía `03` necesitan las salidas de `01`, ya conservadas; si faltan, ejecutar primero `understanding/01_patch_partition/patch_partition.py --patch-size 64`.
 
@@ -83,14 +83,14 @@ py -3.11 -m venv .venv
 
 ## Carpetas (relativas a `code/`)
 
-* [configs/](configs/README.md): configuraciones TOML declarativas (`base.toml`, `preprocessing/`, `csv/`, `entropy/`, `asymmetry/`, `classification/`, `cnn/`, `profiling/`, `features/`, `optimization/`, `c_imp/`, `hw_test/`, `reporting/`, `visualization/`, `understanding/`) y `logging.py`. Ningún módulo de `src/` hardcodea parámetros o rutas.
-* [src/](src/README.md): módulos formales reutilizables (`preprocessing/`, `datasets/`, `features/` incl. C99 `entropy_pyramid`, `models/` incl. `LinearDotCoreClassifier`, `MlpDotCoreClassifier` y `cnn/`, `profiling/`, `c_export/`, `hw_test/`, `visualization/`).
-* [c_imp/](c_imp/README.md): implementación C99 portable `f32` y `q15` sin `malloc` (`runtime/`, `app/desktop_main.c`, `tests/test_runtime.c`, `tests/test_streaming.c`) con soporte MCU (`CIMP_ROM`, `CIMP_ENABLE_F32`, streaming Q15).
-* [hw_test/](hw_test/README.md): banco de pruebas hardware **PC → MCU → PC** (`firmware/` AVR/ESP8266/ESP32, `img2send/` y `src/hw_test/` para protocolo binario UART/TCP, compilación/flasheo vía `arduino-cli` y reporte Pareto).
-* [experiments/](experiments/README.md): puntos de entrada CLI para todas las corridas reproducibles (incluyendo `export_c_pipeline`, `verify_c_pipeline`, `visualize_c_pipeline`, `hw_test`, `visualize_hw_test`, `visualize_methodology` y `generate_paper_report`, orquestados de punta a punta en [reproduce_paper_pipeline.ps1](reproduce_paper_pipeline.ps1)).
+* [configs/](configs/README.md): configuraciones TOML declarativas (`base.toml`, `preprocessing/`, `csv/`, `entropy/`, `asymmetry/`, `classification/`, `cnn/`, `profiling/`, `features/`, `optimization/`, `c_imp/`, `hw_test/`, `rigor/`, `reporting/`, `visualization/`, `understanding/`) y `logging.py`. Ningún módulo de `src/` hardcodea parámetros o rutas.
+* [src/](src/README.md): módulos formales reutilizables (`preprocessing/`, `datasets/`, `features/` incl. C99 `entropy_pyramid` y pares *handcrafted* `handcrafted_peers.py`, `models/` incl. `LinearDotCoreClassifier`, `MlpDotCoreClassifier`, `rigor_tabular.py`, `rigor_cnn.py`, `handcrafted_peers_eval.py` y `cnn/`, `profiling/`, `c_export/` incl. `peer_verification.py`, `hw_test/`, `visualization/`).
+* [c_imp/](c_imp/README.md): implementación C99 portable `f32` y `q15` sin `malloc` (`runtime/`, `peers/` para `Var94`/`Std94`/`Sobel94` + `entropy94`, `app/desktop_main.c`, `tests/test_runtime.c`, `tests/test_streaming.c`) con soporte MCU (`CIMP_ROM`, `CIMP_ENABLE_F32`, streaming Q15).
+* [hw_test/](hw_test/README.md): banco de pruebas hardware **PC → MCU → PC** (`firmware/` AVR/ESP8266/ESP32/ESP32-C3, `img2send/` y `src/hw_test/` para protocolo binario UART/TCP, compilación/flasheo vía `arduino-cli` y reporte Pareto).
+* [experiments/](experiments/README.md): puntos de entrada CLI para todas las corridas reproducibles (pipeline principal `reproduce_paper_pipeline.ps1` / `pipeline.ps1`, además de los controles post-revisión `evaluate_*_controls`, `evaluate_handcrafted_peers`, `verify_peer_c99`, `bench_peers_hw`, `eval_p1a_pareto_sweep`, `eval_q2_*`, `run_ultratiny64_live_esp32` y `generate_paper_v2_figures`).
 * [understanding/](understanding/README.md): quince laboratorios pedagógicos (`01_patch_partition/` a `15_c_migration_fixed_point/`, más `07_entropy_maps_vectorized/`).
-* [tests/](tests/README.md): verificación CUDA (`test_environment.py`), 38 suites `unittest` (`256` casos formales, incluidos `21` casos en `test_hw_*.py`) y pruebas pedagógicas en `understanding/` (`96` casos).
-* [results/](results/README.md): [FINAL_PAPER_REPORT.md](results/FINAL_PAPER_REPORT.md), figuras metodológicas (`results/methodology/`), clasificación ([results/classification/](results/classification/README.md)), checkpoints CNN ([results/cnn/](results/cnn/README.md)), comparación 100 % CPU justa con C99 ([results/comparison_cpu/](results/comparison_cpu/README.md)), comparativa Python puro (`results/comparison_cpu_python/`, ignorada por Git), profiling científico (`results/profiling/`), resultados de portación C99 ([results/c_imp/](results/c_imp/README.md)), resultados, reporte de ajuste y 5 figuras MDPI en microcontroladores ([results/hw_test/](results/hw_test/README.md)) y legado [results/comparison/](results/comparison/README.md) (*deprecated*).
+* [tests/](tests/README.md): verificación CUDA (`test_environment.py`), 41 suites `unittest` (`271` casos formales, incluidos `21` casos en `test_hw_*.py` y `15` casos en `test_handcrafted_peers.py` + `test_rigor_*.py`) y pruebas pedagógicas en `understanding/` (`96` casos).
+* [results/](results/README.md): [FINAL_PAPER_REPORT.md](results/FINAL_PAPER_REPORT.md), figuras metodológicas (`results/methodology/`), clasificación ([results/classification/](results/classification/README.md)), checkpoints CNN ([results/cnn/](results/cnn/README.md)), comparación 100 % CPU justa con C99 ([results/comparison_cpu/](results/comparison_cpu/README.md)), comparativa Python puro (`results/comparison_cpu_python/`, ignorada por Git), profiling científico (`results/profiling/`), resultados de portación C99 ([results/c_imp/](results/c_imp/README.md)), resultados, reporte de ajuste y 5 figuras MDPI en microcontroladores ([results/hw_test/](results/hw_test/README.md)), suite de rigor científico, pares y controles Q2/Phase 1a (`results/rigor/{tabular,cnn,peers,supplements,q2_controls}/`), figuras v2 en `../paper-v2/figures/` y legado [results/comparison/](results/comparison/README.md) (*deprecated*).
 * [notebooks/](notebooks/README.md): cuaderno de ejecución completa en Colab ([Entropy_Maps_Full_Run.ipynb](notebooks/Entropy_Maps_Full_Run.ipynb)).
 * [data/](data/README.md): `raw/` (no incluido en Git), `preprocessed/` y `csv/`.
 * `memory/`: exportador de `README*.md` a `memory/` para sincronización con NotebookLM (`export_readmes.ps1`).
@@ -319,7 +319,7 @@ Aísla lo que se pierde al no usar la DLL C99 (salida local ignorada por Git):
 
 ### 10. Banco de pruebas en microcontroladores (`hw_test/`)
 
-**Qué hace.** Toma el código generado de `c_imp/`, construye un firmware por modelo (`arduino-cli`), verifica presupuestos Flash/SRAM/PSRAM en `nano`, `uno`, `nodemcu` y `esp32cam`, envía imágenes `128×128` por UART o WiFi/TCP midiendo tiempos únicamente en el dispositivo, comprueba paridad frente a `golden_*.csv` y genera `results/hw_test/fit_report.{csv,md}`. Documentación operativa en inglés en [hw_test/README.md](hw_test/README.md) y resultados medidos en inglés en [results/hw_test/README.md](results/hw_test/README.md).
+**Qué hace.** Toma el código generado de `c_imp/`, construye un firmware por modelo (`arduino-cli`), verifica presupuestos Flash/SRAM/PSRAM en `nano`, `uno`, `nodemcu`, `esp32cam` y `esp32c3`, envía imágenes `128×128` por UART o WiFi/TCP midiendo tiempos únicamente en el dispositivo, comprueba paridad frente a `golden_*.csv` y genera `results/hw_test/fit_report.{csv,md}`. Documentación operativa en inglés en [hw_test/README.md](hw_test/README.md) y resultados medidos en inglés en [results/hw_test/README.md](results/hw_test/README.md).
 
 ```powershell
 # List configured boards, connected serial ports, and validated 128x128 'L' images; dry-run without hardware
@@ -346,23 +346,53 @@ Aísla lo que se pierde al no usar la DLL C99 (salida local ignorada por Git):
 .\.venv\Scripts\python.exe -m pytest tests/test_hw_config.py tests/test_hw_protocol.py tests/test_hw_session.py tests/test_hw_cli.py tests/test_hw_fit.py tests/test_hw_visualize.py -v
 ```
 
-### 11. Dónde leer resultados y límites conocidos
+### 11. Controles de rigor científico, pares *handcrafted* y hardware ampliado (`configs/rigor/`, `results/rigor/`)
+
+Experimentos posteriores al reporte del `2026-11-26` (documentados en [experiments/README.md](experiments/README.md) §14–19 y resumidos en [results/hw_test/README.md](results/hw_test/README.md)):
+
+```powershell
+# 1. Controles tabulares (split 85/15 emparejado, semillas 42..44, MVTec one-class) + CNN (val_f1_guarded, multi-seed, MobileNetV3 ImageNet, pol_aug) + suplementos (Prop. 1 y grilla 16x16 x353)
+.\.venv\Scripts\python.exe -m experiments.evaluate_tabular_controls --config configs/rigor/tabular_controls.toml --overwrite
+.\.venv\Scripts\python.exe -m experiments.evaluate_cnn_controls --config configs/rigor/cnn_controls.toml --task all
+.\.venv\Scripts\python.exe -m experiments.evaluate_rigor_supplements --config configs/rigor/supplements.toml
+
+# 2. Pares handcrafted en grilla idéntica (Var94, Std94, Sobel94, SobelL2_94): evaluación, paridad C99 Q15 y live MCU (ESP32-CAM/C3, Nano, Uno)
+.\.venv\Scripts\python.exe -m experiments.evaluate_handcrafted_peers --overwrite
+.\.venv\Scripts\python.exe -m experiments.verify_peer_c99 --config configs/rigor/handcrafted_peers.toml
+.\.venv\Scripts\python.exe -m experiments.bench_peers_hw --board esp32c3 --port COM8
+
+# 3. Controles Q2 / Phase 1a (D2 vs aleatorio, padding/ganancia/z-score, CNN b16, PTQ INT8, canonicalización de polaridad), UltraTiny-CNN 64x64 en vivo y figuras paper-v2
+.\.venv\Scripts\python.exe -m experiments.eval_p1a_pareto_sweep
+.\.venv\Scripts\python.exe -m experiments.eval_q2_cpu_controls
+.\.venv\Scripts\python.exe -m experiments.eval_q2_cnn_tuned
+.\.venv\Scripts\python.exe -m experiments.eval_kolektor_padding_control
+.\.venv\Scripts\python.exe -m experiments.run_ultratiny64_live_esp32
+.\.venv\Scripts\python.exe -m experiments.generate_paper_v2_figures
+```
+
+**Qué esperar:** CSV/JSON de auditoría bajo `results/rigor/{tabular,cnn,peers,supplements,q2_controls}/` y 4 figuras editoriales actualizadas (`fig_meth_pyramid_framework.png`, `fig_meth_polarity_peers.png`, `fig_peers_vs_cnns_benchmark.png`, `fig_hw_cross_board.png`) en `../paper-v2/figures/` (o `--out-dir`).
+
+### 12. Dónde leer resultados y límites conocidos
 
 | Consulta | Documento |
 |---|---|
-| Reporte maestro consolidado (tablas, MVTec-15, ESP32-CAM y captions) | [results/FINAL_PAPER_REPORT.md](results/FINAL_PAPER_REPORT.md) |
+| Reporte maestro consolidado (corrida canónica `2026-11-26` + captions) | [results/FINAL_PAPER_REPORT.md](results/FINAL_PAPER_REPORT.md) |
 | Script secuencial completo de reproducción | [reproduce_paper_pipeline.ps1](reproduce_paper_pipeline.ps1) |
-| Veredictos de hipótesis, tablas y checklist MCU | [HYPOTHESIS.md](HYPOTHESIS.md) |
+| Veredictos de hipótesis, tablas y checklist MCU (`486c111`) | [HYPOTHESIS.md](HYPOTHESIS.md) |
+| Controles de rigor posteriores, pares y Q2/PTQ (`2026-11-26`–`2026-12-07`) | `results/rigor/{tabular,cnn,peers,supplements,q2_controls}/`, [experiments/README.md](experiments/README.md) |
 | Explicación de figuras y tablas de clasificación | [results/classification/README.md](results/classification/README.md) |
 | Hallazgos de profiling por dataset | `results/profiling/<tag>/README.md` |
 | Auditoría y métricas C99 (`f32`/`Q15` + ESP32-CAM) | [results/c_imp/README.md](results/c_imp/README.md) |
 | Operación, cableado y comandos del banco MCU | [hw_test/README.md](hw_test/README.md) |
-| Resultados compilados y mediciones físicas en MCU | [results/hw_test/README.md](results/hw_test/README.md) |
+| Resultados compilados y mediciones físicas en MCU (`esp32cam`, `esp32c3`, `nano`, `uno`) | [results/hw_test/README.md](results/hw_test/README.md) |
 | Todos los flags CLI por script | [experiments/README.md](experiments/README.md) |
 | Mapa de código, grafo y reglas que muerden | [RESUME.md](RESUME.md) |
 | Reglas de desarrollo del repositorio | [AGENTS.md](AGENTS.md) |
 
-**Límites abiertos:** la ejecución física en hardware real quedó verificada en **ESP32-CAM (`COM5`, `2026-11-26`, UART `460800`, 12 modelos/modos × 8 imágenes = 96/96 con 100 % de paridad; `lr_dot/q15` `3.191 ms`, `mlp_16_dot/q15` `3.366 ms` y `ultra_tiny/q15` `170.007 ms` son `fits_viable` $\le 500\text{ ms}$)**, así como en **Arduino Nano (`COM4`: `lr_dot/q15` `78.418 ms`, `mlp_16_dot/q15` `101.844 ms`, 16/16 paridad)** y **Arduino Uno (`COM6`: `lr_dot/q15` `78.396 ms`, `mlp_16_dot/q15` `101.882 ms`, 16/16 paridad)**, mientras que **`nodemcu` (compilado 4/4 en Stage 5; bloqueado en UART `COM5` del host por `ch341ser.sys 3.9.2024.9`), el transporte `WiFi/TCP` (requiere `configs/hw_test/secrets.toml`) y las 5 CNNs `f32` restantes en ESP32-CAM siguen pendientes de verificación física**; $\mathbf{x}_{94}$ pierde en F1 frente a CNNs en microfisuras sub-celda (`kolektorsdd2`, $H_{\text{univ}}$ refutada); de [Lab 14](understanding/14_ml_classifiers_mcu/README.md) ya se promovió `mlp_16_dot` (y se portó a C99 en `c_imp/` junto con `x94`, `lr_dot` y las 7 CNNs sobre los 16 targets), quedando pendientes otros candidatos (`mlp_16_skip_dot`, `mlp_32_16_dot`, `lr_l1_dot`, etc.), barridos multi-seed con guarda de no-degeneración en `val_f1` (`M2`), `random_state` explícito en `DecisionTreeClassifier` y selectores dinámicos de regiones.
+**Límites cubiertos y límites aún abiertos:**
+- **Cubierto en Hardware MCU (`measured`, `0` LSB Q15 diff):** además de la corrida canónica en **ESP32-CAM (`COM5`, 12 runs = `96/96`)**, **Arduino Nano (`COM4`, `16/16`)** y **Arduino Uno (`COM6`, `16/16`)**, las corridas posteriores de `bench_peers_hw` y `run_ultratiny64_live_esp32` midieron en vivo los pares *handcrafted* (`var94`, `std94`, `sobel94`, y `entropy94` en `esp32c3`) sobre **ESP32-C3 SuperMini (`COM8`, RISC-V 160 MHz, `0 B` PSRAM: `1.38–6.57 ms`, `64/64` CRC)**, **ESP32-CAM (`COM5`: `0.86–3.71 ms`)**, **Nano (`COM4`: `84.9–408.2 ms`)** y **Uno (`COM6`: `84.9–408.2 ms`)**, así como **`ultra_tiny_64x64` Q15** en DRAM interna (`45.82 ms` en `esp32c3`, `35.65 ms` en `esp32cam`).
+- **Cubierto en rigor estadístico (`results/rigor/`):** barridos de **3 semillas (`42..44`)**, split emparejado `85/15`, guarda no degenerada `val_f1_guarded`, ajuste `batch_size=16`, **MobileNetV3-Small preentrenado en ImageNet**, PTQ INT8, aumento/canonicalización de polaridad, verificación empírica de Proposición 1 ($D_2 / C_4 / Z_2$), ablación de grilla $16\times 16$ (`x353`), y comparación pareada contra `Var94`, `Std94`, `Sobel94` y `SobelL2_94`.
+- **Pendientes físicos sin medir:** **`nodemcu`** en UART `COM5` (bloqueado en el host por el driver `ch341ser.sys 3.9.2024.9` sobre CH340 clon, aunque `4/4` tabulares compilaron OK), el transporte **`WiFi/TCP`** físico (requiere `configs/hw_test/secrets.toml`) y las `5` CNNs `f32` restantes en PSRAM de `esp32cam`. En ciencia de datos, $\mathbf{x}_{94}$ sigue limitado en F1 frente a CNNs en microfisuras sub-celda (`kolektorsdd2`, $H_{\text{univ}}$ refutada) y quedan como trabajo futuro los selectores dinámicos de regiones (`top-k / threshold`).
 
 ---
 

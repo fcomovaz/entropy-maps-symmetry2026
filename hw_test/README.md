@@ -88,6 +88,10 @@ code/
 - **Connection:** Direct USB cable (`UART` at `460800` baud, or WiFi STA TCP port `5000`).
 - **Serial behavior:** `serial_reset_on_open = false` (clears `DTR=False, RTS=False` prior to `open()` so the USB-UART bridge does not trigger auto-reset/flash circuitry during `send`).
 
+### ESP32-C3 SuperMini (`esp32c3`, RISC-V)
+- **FQBN:** `esp32:esp32:esp32c3:CDCOnBoot=cdc,PartitionScheme=huge_app` (`160 MHz` single-core RV32IMC, `327,680 B` internal SRAM / `200,000 B` usable budget, `3,145,728 B` app Flash, `0 B` PSRAM, `arena_location = "sram"`).
+- **Serial behavior:** Native USB-CDC (`CDCOnBoot=cdc`, verified on `COM8`) at `460800` baud with `serial_reset_on_open = false` and `boot_wait_s = 2.0`. Fits `lr_dot`, `mlp_16_dot` (both `entropy94` and handcrafted peers `var94`/`std94`/`sobel94`), and `ultra_tiny_64x64` (`40,960 B` Q15 arena in internal DRAM).
+
 ### ESP32-CAM (`esp32cam`)
 - **FQBN:** `esp32:esp32:esp32cam:PartitionScheme=huge_app` (`3,145,728` B app partition). **Do not append `PSRAM=enabled`:** in `esp32:esp32 3.3.11`, PSRAM is enabled automatically by the `esp32cam` board definition and `arduino-cli` rejects `PSRAM=enabled`.
 - **With a generic USB-TTL adapter:** Wire `5V → 5V`, `GND → GND`, `U0T → RX`, `U0R → TX`. To flash, jumper **`GPIO0 → GND`** and press **RST**; after upload completes, remove the `GPIO0` jumper and press **RST** again.
@@ -162,7 +166,11 @@ Set-Location D:\Publications\2026-10-Symmetry-Entropy\code
 .\.venv\Scripts\python.exe -m experiments.hw_test clean --config configs/hw_test/boards.toml
 
 # 13. Run automated hw_test unit and integration tests
-.\.venv\Scripts\python.exe -m pytest tests/test_hw_config.py tests/test_hw_protocol.py tests/test_hw_session.py tests/test_hw_cli.py tests/test_hw_fit.py -v
+.\.venv\Scripts\python.exe -m pytest tests/test_hw_config.py tests/test_hw_protocol.py tests/test_hw_session.py tests/test_hw_cli.py tests/test_hw_fit.py tests/test_hw_visualize.py -v
+
+# 14. Post-review live hardware scripts (handcrafted peers across MCUs & 64x64 UltraTiny-CNN)
+.\.venv\Scripts\python.exe -m experiments.bench_peers_hw --board esp32c3 --port COM8
+.\.venv\Scripts\python.exe -m experiments.run_ultratiny64_live_esp32
 ```
 
 ### Manual PowerShell Cleanup Snippet

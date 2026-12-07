@@ -1,6 +1,6 @@
 # RESUME.md — project state for any agent
 
-- **Last reviewed:** 2026-11-26
+- **Last reviewed:** 2026-12-07
 - **Provisional project name:** *Entropy-Aware Region Selection for Efficient Embedded Vision* (`2026-10-Symmetry-Entropy`)
 - **Repository root:** `code/` (`D:\Publications\2026-10-Symmetry-Entropy\code`)
 
@@ -18,7 +18,7 @@ Core claim evaluated: describing images / selecting informative regions via mult
 
 ## 2. Current state in one paragraph
 
-Fifteen pedagogical laboratories exist under `understanding/` (`01`–`15`, plus `07_entropy_maps_vectorized/`). Labs `01`–`04` cover primitives (patch partitioning, histograms, Shannon entropy benchmarks, and 7 lightweight CNNs). Labs `05`–`07` define and stress-test the canonical 94-feature descriptor `image -> x94` (`schema x94-v1`: 85 multiscale entropies + 9 spatial asymmetry residuals across 279 synthetic scenes). Labs `08`–`12` validate dataset standardization, pixel CSV round-trips, spatial visualizations, and stage/layer CPU bottlenecks, Lab `13` proves single-pass bottom-up histogram summation and Shannon LUTs in pure NumPy (`9.40x`) and heap-free C99 (`92.65x`, `0.024 ms` for `x85`), Lab `14` benchmarks MCU-portable folded C99 classifiers (`mlp_16_dot`, `mlp_16_skip_dot`, `mlp_32_16_dot`, `lr_l1_dot`, `lda_shrink_dot`, `lsvc_dot`, `gnb_quad`, `dt_core`, `gbdt_tiny_core`) against unmodified `src/` baselines (`lr_dot`, `dt`, `rf`), and Lab `15` (`15_c_migration_fixed_point/`) validates `Qm.n` arithmetic, compact Shannon LUT modes (`log2_mantissa` 514 B), analytical Conv+BN folding, and `int64_t` accumulators prior to portable C99 codegen. Formal production modules live in `src/` (`preprocessing/`, `datasets/`, `features/` with 5 entropy backends including `c_single_pass` + `numpy_finest_pyramid`, `models/` with `dt`, `knn`, `lr`, algebraically folded `lr_dot`, promoted `mlp_16_dot` in `mlp_dot.py`, `rf`, ablation, explainability, and 7 CNNs, `profiling/`, `c_export/`, `hw_test/`, and `visualization/` MDPI 300-DPI helpers). CLI entry points in `experiments/` (orchestrated end-to-end by `reproduce_paper_pipeline.ps1`, plus `notebooks/Entropy_Maps_Full_Run.ipynb` for Colab runs) execute dataset preprocessing, CSV/feature export, `seed=42` aligned ML/CNN evaluation across `kolektorsdd2` and **all 15 MVTec-AD categories** (normal + inverted), 100% CPU-fair comparisons (`results/comparison_cpu/`), isolated pure-Python CPU comparisons (`results/comparison_cpu_python/`), deep statistical profiling (`results/profiling/` across all 32 targets), portable zero-malloc C99 (`f32` + `Q15`/`int8_per_channel`) export, MSVC parity verification & visualization (`c_imp/` & `results/c_imp/` across all 16 targets), physical microcontroller hardware test bench (`PC -> MCU -> PC` over UART/TCP via `experiments.hw_test`, `hw_test/`, and `results/hw_test/README.md`), methodology walkthrough figures (`results/methodology/`), and the consolidated manuscript-ready report ([results/FINAL_PAPER_REPORT.md](results/FINAL_PAPER_REPORT.md)). Automated verification comprises **352 Python tests + real CUDA environment check + standalone C99 runtime & streaming checks** (`256` formal tests across `38` `unittest` modules in `tests/` including `test_hw_*.py`, `test_sci_plots.py`, `test_visualize_methodology.py`, and `test_generate_paper_report.py` + `96` lab tests across 8 suites in `understanding/`, plus `c_imp/tests/test_runtime.c` and `c_imp/tests/test_streaming.c`).
+Fifteen pedagogical laboratories exist under `understanding/` (`01`–`15`, plus `07_entropy_maps_vectorized/`). Labs `01`–`04` cover primitives (patch partitioning, histograms, Shannon entropy benchmarks, and 7 lightweight CNNs). Labs `05`–`07` define and stress-test the canonical 94-feature descriptor `image -> x94` (`schema x94-v1`: 85 multiscale entropies + 9 spatial asymmetry residuals across 279 synthetic scenes). Labs `08`–`12` validate dataset standardization, pixel CSV round-trips, spatial visualizations, and stage/layer CPU bottlenecks, Lab `13` proves single-pass bottom-up histogram summation and Shannon LUTs in pure NumPy (`9.40x`) and heap-free C99 (`92.65x`, `0.024 ms` for `x85`), Lab `14` benchmarks MCU-portable folded C99 classifiers (`mlp_16_dot`, `mlp_16_skip_dot`, `mlp_32_16_dot`, `lr_l1_dot`, `lda_shrink_dot`, `lsvc_dot`, `gnb_quad`, `dt_core`, `gbdt_tiny_core`) against unmodified `src/` baselines (`lr_dot`, `dt`, `rf`), and Lab `15` (`15_c_migration_fixed_point/`) validates `Qm.n` arithmetic, compact Shannon LUT modes (`log2_mantissa` 514 B), analytical Conv+BN folding, and `int64_t` accumulators prior to portable C99 codegen. Formal production modules live in `src/` (`preprocessing/`, `datasets/`, `features/` with 5 entropy backends + `handcrafted_peers.py`, `models/` with `dt`, `knn`, `lr`, folded `lr_dot`, `mlp_16_dot`, `rf`, 7 CNNs, `rigor_tabular.py`, `rigor_cnn.py`, and `handcrafted_peers_eval.py`, `profiling/`, `c_export/` incl. `peer_verification.py`, `hw_test/`, and `visualization/` MDPI 300-DPI helpers). CLI entry points in `experiments/` cover both the canonical `seed=42` pipeline (orchestrated end-to-end by `reproduce_paper_pipeline.ps1`, plus `notebooks/Entropy_Maps_Full_Run.ipynb`) and the post-review rigor & peer verification suites (`configs/rigor/`, `results/rigor/{tabular,cnn,peers,supplements,q2_controls}/`: 3-seed `42..44` evaluations, `val_f1_guarded` threshold guard, ImageNet-pretrained `MobileNetV3-Small`, INT8 PTQ, matched-grid handcrafted peers `Var94`/`Std94`/`Sobel94`/`SobelL2_94`, `16x16` finer-grid ablation `x353`, C99 Q15 peer kernels in `c_imp/peers/`, live MCU runs on `ESP32-C3` `COM8` + `ultra_tiny_64x64`, and updated `../paper-v2/figures/`). Automated verification comprises **367 Python tests + real CUDA environment check + standalone C99 runtime & streaming checks** (`271` formal tests across `41` `unittest` modules in `tests/` + `96` lab tests across 8 suites in `understanding/`, plus `c_imp/tests/test_runtime.c` and `c_imp/tests/test_streaming.c`).
 
 ---
 
@@ -41,7 +41,8 @@ code/
 │   ├── reporting/paper_report.toml  canonical FINAL_PAPER_REPORT.md inputs & settings
 │   ├── visualization/methodology.toml, hw_test.toml MDPI methodology & embedded MCU figure configs
 │   ├── c_imp/                         kolektorsdd2.toml, mvtec_ad.toml (ESP32-CAM budgets, Q15/LUT/parity & visualization)
-│   ├── hw_test/                       boards.toml, secrets.example.toml (MCU test bench budgets, FQBNs, overrides)
+│   ├── hw_test/                       boards.toml (nano, uno, nodemcu, esp32cam, esp32c3), secrets.example.toml
+│   ├── rigor/                         tabular_controls.toml, cnn_controls.toml, handcrafted_peers.toml, supplements.toml
 │   ├── understanding/                 ml_classifiers_mcu.toml (Lab 14), c_migration_fixed_point.toml (Lab 15)
 │   ├── preprocessing/               mvtec_ad.toml, kolektorsdd2.toml
 │   ├── csv/                         mvtec_ad.toml (16391 cols), kolektorsdd2.toml (16389 cols)
@@ -60,20 +61,23 @@ code/
 │   │   ├── native/                  entropy_pyramid.h, entropy_pyramid.c (pure C99, stack-only on B=1)
 │   │   ├── entropy_csv.py           streaming CSV extractor for x85 entropy maps
 │   │   ├── asymmetry_maps.py        2D reconstruction & 9 spatial asymmetry residuals (LR, TB, R180)
-│   │   └── asymmetry_csv.py         streaming CSV appender (x85 -> x94, schema x94-v1)
+│   │   ├── asymmetry_csv.py         streaming CSV appender (x85 -> x94, schema x94-v1)
+│   │   └── handcrafted_peers.py     matched-grid Var94, Std94, Sobel94, SobelL2_94 (f64 + Q15)
 │   ├── models/
 │   │   ├── descriptor_classifier.py dt, knn, lr, LinearDotCoreClassifier (lr_dot), mlp_16_dot, rf, ablation, explainability
 │   │   ├── mlp_dot.py               MlpDotCoreClassifier (promoted from Lab 14)
+│   │   ├── handcrafted_peers_eval.py, rigor_tabular.py, rigor_cnn.py (3-seed, val_f1_guarded, MobileNetV3 ImageNet, one-class & peers)
 │   │   ├── classification_plots.py  CM+ROC/PR, ablation, importance breakdown, 2D heatmaps
 │   │   └── cnn/                     architectures/ (7 CNNs + common/registry), config.py, data.py, train.py, evaluate.py, benchmark.py, report.py
 │   ├── profiling/                   config.py, timing.py, environment.py, descriptor_stages.py, classifier_profile.py, cnn_layers.py, report.py
-│   ├── c_export/                    config, fixed_point, c_writer, luts, descriptor_reference, test_vectors, linear_export, cnn_{graph,quantize,codegen}, memory_plan, toolchain, build_c, parity, visualize_{data,plots}
+│   ├── c_export/                    config, fixed_point, c_writer, luts, descriptor_reference, test_vectors, linear_export, cnn_{graph,quantize,codegen}, memory_plan, toolchain, build_c, parity, peer_verification, visualize_{data,plots}
 │   ├── hw_test/                     config, protocol, transport, images, firmware, session, report, fit_report
 │   └── visualization/               sci_plots.py (MDPI 300-DPI, Type-42 font, collision-free Pareto label placement)
 ├── c_imp/                           portable zero-malloc C99 desktop/MCU pipeline (f32 + q15 + streaming Q15)
 │   ├── runtime/                     cimp_fixed_point.h, cimp_tensor.h, cimp_platform.{h,c}, cimp_descriptor.{h,c}, infra_{sklearn,pytorch}.{h,c}, cimp_pipeline.{h,c}
 │   ├── app/desktop_main.c           desktop parity & timing CLI
 │   ├── tests/                       test_runtime.c, test_streaming.c (standalone C99 unit & streaming tests)
+│   ├── peers/                       cimp_peers.{h,c}, peer_bench_main.c (Var94/Std94/Sobel94 Q15 streaming & MSVC bench)
 │   └── generated/                   auto-generated headers, golden CSVs & CNN sources (generated/ & build/ gitignored)
 ├── hw_test/                         PC -> MCU -> PC test bench (README.md, img2send/, firmware/{common,hw_avr,hw_esp8266,hw_esp32}/)
 ├── experiments/                     CLI entry points (`python -m experiments.<name>`)
@@ -92,19 +96,23 @@ code/
 │   ├── generate_paper_report.py     Aggregates all fresh CSV/JSON/TOML outputs into results/FINAL_PAPER_REPORT.md
 │   ├── hw_test.py                   MCU test bench CLI (boards, images, build, flash, send, bench, report, clean)
 │   ├── visualize_hw_test.py         MDPI 300-DPI cross-board & per-MCU figures (results/hw_test/figures/)
+│   ├── evaluate_{tabular_controls,cnn_controls,rigor_supplements,handcrafted_peers}.py, verify_peer_c99.py, bench_peers_hw.py
+│   ├── eval_{kolektor_padding_control,p1a_pareto_sweep,q2_cnn_tuned,q2_cpu_controls,q2_round2_cpu,q2_round2_gpu,q2_round3_cpu}.py
+│   ├── run_ultratiny64_live_esp32.py, generate_paper_v2_figures.py
 │   └── compare_baseline_vs_cnn.py   legacy mixed-device generator (deprecated for CPU latency claims)
 ├── notebooks/
 │   └── Entropy_Maps_Full_Run.ipynb  full Colab execution notebook (from preprocessed datasets)
-├── tests/                           39 test files: test_environment.py (CUDA) + 38 unittest modules (256 cases)
+├── tests/                           42 test files: test_environment.py (CUDA) + 41 unittest modules (271 cases)
 │   ├── test_{preprocessing,kolektorsdd2,csv_export,kolektorsdd2_csv_export}.py
 │   ├── test_{entropy_maps,native_entropy,entropy_csv,asymmetry_maps,asymmetry_csv,descriptor_classifier}.py
 │   ├── test_cnn_{architectures,config,data,train,evaluate,cli}.py
 │   ├── test_profiling_{config,timing,descriptor_stages,classifier,cnn_layers}.py, test_benchmark_cpu_fair_cli.py
 │   ├── test_c_export_{config,fixed_point,luts,linear,cnn_graph,visualize}.py, test_c_pipeline_parity.py
 │   ├── test_hw_{config,protocol,session,cli,fit,visualize}.py
+│   ├── test_{handcrafted_peers,rigor_cnn,rigor_tabular}.py
 │   └── test_{sci_plots,visualize_methodology,generate_paper_report}.py
 ├── data/                            raw/, preprocessed/, csv/ (datasets gitignored; .gitkeep & README.md tracked)
-├── results/                         FINAL_PAPER_REPORT.md, methodology/, environment_debug.md, classification/, cnn/, comparison_cpu/, profiling/, c_imp/README.md, hw_test/README.md (heavy outputs gitignored), comparison/ (deprecated)
+├── results/                         FINAL_PAPER_REPORT.md, methodology/, environment_debug.md, classification/, cnn/, comparison_cpu/, profiling/, rigor/, c_imp/README.md, hw_test/README.md (heavy outputs gitignored), comparison/ (deprecated)
 ├── memory/                          NotebookLM README exporter (export_readmes.ps1, run_canonical_experiments.ps1, archive_and_reset.ps1)
 ├── tasks/                           historical planning specifications (task_01..task_12, task_12_review, review_01)
 └── understanding/                   15 pedagogical laboratories (`01`..`15`) + `07_entropy_maps_vectorized/`
@@ -183,19 +191,19 @@ features 85-93: A_T(g) = sum |E[i,j] - T(E)[i,j]| / g^2  for T in {LR, TB, R180}
 
 ## 7. Completed vs. open gaps (priority order; see `HYPOTHESIS.md §4`)
 
-**Completed on `main` (verified 2026-11-26, `seed = 42`):**
+**Completed on `main` (verified 2026-11-26 canonical + 2026-11-26..2026-12-07 rigor extensions):**
 * Supervised ML (`dt`, `knn`, `lr`, folded `lr_dot`, promoted `mlp_16_dot`, `rf`) and 7-subset ablations (`x85_only`, `x9_only`, `x94_full`, `E_1x1..E_8x8`) across `kolektorsdd2` and **all 15 MVTec-AD categories** (normal + inverted = `192` runs).
 * All 7 lightweight CNNs trained and evaluated on identical `seed=42` splits across `kolektorsdd2` and **all 15 MVTec-AD categories** (normal + inverted = `224` fresh checkpoints).
 * Strictly fair 100% CPU end-to-end benchmarking (`T_total = T_descriptor + T_model`, `threads=1`, `B=1/32`) with C99 `x85` backend across all 32 targets (`results/comparison_cpu/`), granular Phase B profiling across all 32 targets (`results/profiling/`), and isolated pure-Python pre-MCU CPU comparison (`results/comparison_cpu_python/`).
 * Full standalone portable C99 migration (`f32` + `Q15`/`int8_per_channel`, zero `malloc`, `514 B` `log2_mantissa` LUT) covering `x94`, `lr_dot`, `mlp_16_dot`, and all 7 CNNs across **16/16 targets** (`kolektorsdd2` + all 15 MVTec-AD categories), verified bit-exact (`0` raw `Q15` LSB diff, global max `f32` diff `4.364e-05` < `1e-4`), with MDPI 300-DPI diagnostics (`src/visualization/sci_plots.py`, collision-free Pareto label placement, `q31` label fix) consolidated in `results/c_imp/README.md` and `results/FINAL_PAPER_REPORT.md §6`.
 * Reproducible **PC → MCU → PC** microcontroller hardware test bench (`src/hw_test/`, `experiments/hw_test.py`, `experiments/visualize_hw_test.py`, `hw_test/firmware/`, `configs/hw_test/boards.toml`) with 25/25 fresh `2026-11-26` `arduino-cli` builds across AVR (`nano`, `uno`), ESP8266 (`nodemcu`), and ESP32-CAM (`esp32cam`), **live physical execution** on ESP32-CAM (`COM5`, 12 runs, `96/96` images, `100.0%` parity), Arduino Nano (`COM4`, 2 runs, `16/16` parity), and Arduino Uno (`COM6`, 2 runs, `16/16` parity), plus **5 MDPI 300-DPI hardware figures** (`results/hw_test/figures/fig1..fig5`, see `hw_test/README.md`, `results/hw_test/README.md`, and `results/FINAL_PAPER_REPORT.md §6D–6F`).
+* **Post-review rigor, handcrafted peers & RISC-V ESP32-C3 extensions (`results/rigor/`, `c_imp/peers/`):** 3-seed (`42..44`) matched `85/15` tabular/CNN controls, non-degenerate `val_f1_guarded` threshold selection, ImageNet-pretrained `MobileNetV3-Small` + `pol_aug` + `batch_size=16` + INT8 PTQ + polarity canonicalization controls (`eval_p1a_*`, `eval_q2_*`), official one-class MVTec AD reference (`LedoitWolf`, 5-NN), empirical Proposition 1 ($D_2/C_4/\mathbb{Z}_2$) verification + `16×16` finer-grid (`x353`) ablation, matched-grid handcrafted peers (`Var94`, `Std94`, `Sobel94`, `SobelL2_94`) with bit-exact Q15 C99 verification and live UART runs across **ESP32-C3 (`COM8`)**, **ESP32-CAM (`COM5`)**, **Nano (`COM4`)**, and **Uno (`COM6`)**, live **`ultra_tiny_64x64`** internal-DRAM runs on `esp32c3`/`esp32cam`, and 4 refreshed figures in `../paper-v2/figures/` (`experiments.generate_paper_v2_figures`).
 * Automated publication deliverables: 3 methodology/polarity-invariance figures (`experiments.visualize_methodology` -> `results/methodology/`), complete paper-ready Markdown synthesis (`experiments.generate_paper_report` -> `results/FINAL_PAPER_REPORT.md`), and full collaborator reproduction script ([reproduce_paper_pipeline.ps1](reproduce_paper_pipeline.ps1)).
 
 **Remaining gaps (in priority order):**
-1. **Remaining physical board/transport measurements:** Measure physical `nodemcu` over UART (compile-verified 4/4; host `COM5` UART blocked by `ch341ser.sys 3.9.2024.9`), `nodemcu`/`esp32cam` over `WiFi/TCP` (with `secrets.toml`), and optionally the remaining 5 `f32` PSRAM CNNs on `esp32cam` (`ds_cnn`..`small_cnn`, already >500 ms in `q15`) if needed.
-2. **CNN threshold non-degeneracy guard & dual reporting (`M2`):** Add a guard in `find_optimal_threshold` (`src/models/cnn/evaluate.py`) against all-positive collapse on small validation splits (`bottle` `N_val=35`) and report both $\tau=0.50$ and calibrated $\tau^*$ side-by-side for ML and CNNs.
-3. **`DecisionTreeClassifier` determinism + multi-seed sweeps (`M3`):** Pass `random_state=cfg.seed` in `build_classifier` (`src/models/descriptor_classifier.py`) to stop tie-breaking drift on `dt`, and extend multi-seed sweeps (`42, 43, 44`) into per-seed output directories.
-4. **Finer grids & dynamic region selection:** Ablate `[1, 2, 4, 8, 16]` vs. `x94-v1` on micro-cracks (`kolektorsdd2`), and implement entropy-aware top-$k$/threshold region selectors feeding downstream cropped classifiers (`T_total = T_selector + T_model`).
+1. **Remaining physical board/transport measurements:** Measure physical `nodemcu` over UART (compile-verified 4/4; host `COM5` UART blocked by `ch341ser.sys 3.9.2024.9`), `nodemcu`/`esp32cam`/`esp32c3` over `WiFi/TCP` (with `secrets.toml`), and optionally the remaining 5 `f32` PSRAM CNNs on `esp32cam`.
+2. **Legacy `results/FINAL_PAPER_REPORT.md` vs `results/rigor/` consolidation & `dt` determinism:** Pass `random_state=cfg.seed` in `build_classifier` (`src/models/descriptor_classifier.py`) for canonical single-seed runs (already enabled in `rigor_tabular.py` via `dt_pass_seed=true`); `results/FINAL_PAPER_REPORT.md` captures the `2026-11-26` single-seed snapshot while `2026-12-07` multi-seed/peer results live in `results/rigor/`.
+3. **Dynamic region selection:** Extend static pyramid scoring into entropy-aware top-$k$/threshold region selectors feeding downstream cropped classifiers (`T_total = T_selector + T_model`).
 
 ---
 

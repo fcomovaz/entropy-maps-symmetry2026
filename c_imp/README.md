@@ -32,6 +32,9 @@ c_imp/
 ├── tests/
 │   ├── test_runtime.c         # Tests unitarios C99 independientes de código generado
 │   └── test_streaming.c       # Paridad bit a bit Q15 streaming vs cimp_descriptor_x94_q15 (F32=0)
+├── peers/
+│   ├── cimp_peers.{h,c}       # Kernels C99 streaming Q15 sin malloc para var94, std94 y sobel94
+│   └── peer_bench_main.c      # Paridad desktop bit-exacta (0 LSB) y benchmark MSVC Q15 de pares vs entropy94
 ├── generated/                 # Headers/fuentes C99 autogenerados por src/c_export por target (ignorado por Git)
 └── build/                     # Binarios .exe/.obj/.pdb compilados en escritorio (ignorado por Git)
 ```
@@ -177,6 +180,9 @@ En `--mode descriptor`, `--model` acepta `x94_only`, `lr_dot` o `mlp_16_dot`.
 .\.venv\Scripts\python.exe understanding/15_c_migration_fixed_point/02_entropy_fixed_point.py --config configs/understanding/c_migration_fixed_point.toml
 .\.venv\Scripts\python.exe understanding/15_c_migration_fixed_point/03_bn_folding.py --config configs/understanding/c_migration_fixed_point.toml
 .\.venv\Scripts\python.exe understanding/15_c_migration_fixed_point/04_requantization.py --config configs/understanding/c_migration_fixed_point.toml
+
+# Verificación C99 Q15 y presupuestos MCU de pares handcrafted (c_imp/peers/ -> var94, std94, sobel94 vs entropy94)
+.\.venv\Scripts\python.exe -m experiments.verify_peer_c99 --config configs/rigor/handcrafted_peers.toml
 ```
 
 ### 5. Salidas generadas y limpieza

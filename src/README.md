@@ -78,6 +78,9 @@ Extracción modular y vectorizada de características visuales y descriptores de
   - `load_asymmetry_config(config_path, project_root)`: carga y validación inmutable (`AsymmetryCsvConfig`) anclada dinámicamente al raíz del proyecto.
   - `validate_header(header, cfg)`: validación de presencia de columnas de entropía de entrada y prevención estricta de colisión / doble anexado.
   - `append_asymmetry_csv(cfg, dry_run=False)`: procesamiento streaming por bloques con copia byte a byte de metadatos originales, reemplazo atómico seguro (`.tmp` -> `<nombre>-full.csv`) y actualización de sidecar JSON.
+- `handcrafted_peers.py`:
+  - `SUPPORTED_PEER_DESCRIPTORS = ("var94", "std94", "sobel94", "sobel_l2_94")`: extractores *handcrafted* en grilla piramidal idéntica `[1, 2, 4, 8]` ($85$ celdas) + los mismos $9$ residuos $D_2$ de `asymmetry_maps.py` con invarianza $\mathbb{Z}_2$ de polaridad ($255 - I$).
+  - `compute_peer_descriptor_f64(...)` y `compute_peer_descriptor_q15_single(...)`: referencias vectorizada y entera `Q15` bit a bit equivalentes a los kernels C99 de `c_imp/peers/`.
 
 ### 4. `src/models/`
 
@@ -94,6 +97,10 @@ Clasificación supervisada ligera, ablación de subconjuntos y explicabilidad es
   - `run_evaluation_pipeline(cfg, classifier_name=None, object_name=None, dry_run=False)`: orquestación completa y exportación de tablas CSV, resumen JSON y figuras diagnósticas.
 - `mlp_dot.py`:
   - `MlpDotCoreClassifier` y `MlpHyperparams`: MLP ReLU de una capa oculta promovido desde Lab 14 con fusión algebraica de `StandardScaler` sobre la primera capa lineal (`inference f32/Q15` sin dependencias externas en tiempo de evaluación).
+- `rigor_tabular.py` / `handcrafted_peers_eval.py` / `rigor_cnn.py`:
+  - `rigor_tabular.py`: controles CPU-only sobre partición emparejada 85/15 (`load_matched_tabular_partition` alineado a `load_cnn_partition`), comparación `ML 100%` vs `ML 85%` (semillas 42–44, políticas `fixed_05`, `val_f1_unguarded`, `val_f1_guarded`), referencia oficial one-class MVTec (`LedoitWolf` Mahalanobis + 5-NN) y verificación de densidad de importancia.
+  - `handcrafted_peers_eval.py`: evaluación pareada (`lr_dot`, `mlp_16_dot`, MVTec one-class, transferencia *zero-shot* `Std -> Inv`, pruebas Wilcoxon y verificación empírica $D_2/C_4/\mathbb{Z}_2$) para `var94`, `std94`, `sobel94` y `sobel_l2_94`.
+  - `rigor_cnn.py`: auditoría retroactiva multi-política, `PretrainedMobileNetV3` (ImageNet), `PolarityAugmentedDataset` (`I -> -I`), guarda de umbral no degenerada (`val_f1_guarded`) y sweeps multi-semilla.
 - `classification_plots.py`:
   - `plot_confusion_and_curves(metrics, title_prefix, out_path, dpi)`: matriz de confusión (conteos y %), curva ROC y curva Precision-Recall.
   - `plot_subset_ablation(ablation_metrics, title_prefix, out_path, dpi)`: gráfico comparativo de `x85_only`, `x9_only`, `x94_full` y escalas individuales `E_1x1..E_8x8`.
@@ -155,6 +162,7 @@ Exportación determinista C99, cuantización fija pre-ESP32, verificación de pa
 - `linear_export.py`, `cnn_graph.py`, `cnn_quantize.py`, `cnn_codegen.py`, `memory_plan.py`: exportación de clasificadores plegados (`lr_dot`, `mlp_16_dot`), grafo estático y cuantización (`q15` / `int8_per_channel`) del zoo de 7 CNNs con análisis de liveness para arena estática Flash/SRAM/PSRAM.
 - `test_vectors.py`, `toolchain.py`, `build_c.py`, `parity.py`: exportación de vectores golden `golden_*.csv`, compilación vía MSVC `cl.exe`, verificación de paridad numérica y cronometraje C99.
 - `visualize_data.py`, `visualize_plots.py`: carga unificada (`load_target_bundle`), agregación de métricas `f32`/`Q15`/paridad/memoria/latencia/descriptor (`write_summary_tables` -> `summary_models_metrics.csv`, `summary_report.md`) y generación de hasta 6 figuras diagnósticas PNG (`generate_c_pipeline_visualizations`).
+- `peer_verification.py`: compilación MSVC (`cl.exe`), verificación `Q15` bit-exacta y cronometraje en escritorio + compilación cruzada `arduino-cli` (`nano`, `uno`, `esp32cam`, `esp32c3`) para los kernels `c_imp/peers/` (`var94`, `std94`, `sobel94`) frente a `entropy94`.
 
 ### 8. `src/hw_test/`
 
